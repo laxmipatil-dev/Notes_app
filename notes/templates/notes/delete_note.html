@@ -1,0 +1,15 @@
+{% extends 'notes/base.html' %}
+{% block content %}
+<div class="card" style="text-align:center;max-width:400px;margin:0 auto">
+  <p style="font-size:40px;margin-bottom:12px">🗑️</p>
+  <h2 style="color:#222;margin-bottom:8px">Delete note?</h2>
+  <p style="color:#666;margin-bottom:24px">
+    "<strong>{{ note.title }}</strong>" will be permanently deleted.
+  </p>
+  <form method="POST" style="display:flex;gap:10px;justify-content:center">
+    {% csrf_token %}
+    <button class="btn btn-red" type="submit">Yes, delete</button>
+    <a href="{% url 'view_note' note.pk %}" class="btn btn-gray">Cancel</a>
+  </form>
+</div>
+{% endblock %}

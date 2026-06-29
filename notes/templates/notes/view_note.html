@@ -1,0 +1,56 @@
+{% extends 'notes/base.html' %}
+{% block content %}
+
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px">
+    <div>
+      <h2 style="color:#222;margin-bottom:4px">{{ note.title }}</h2>
+      <span style="font-size:12px;color:#999">Last updated: {{ note.updated|date:"d M Y, H:i" }}</span>
+    </div>
+    <div style="display:flex;gap:8px;flex-shrink:0">
+      <a href="{% url 'edit_note' note.pk %}" class="btn btn-gray">Edit</a>
+      <a href="{% url 'delete_note' note.pk %}" class="btn btn-red">Delete</a>
+    </div>
+  </div>
+
+  <div style="border-top:1px solid #eee;padding-top:16px;white-space:pre-wrap;line-height:1.8;color:#333;font-size:14px" id="note-content">{{ note.content }}</div>
+
+  <!-- AI Improve -->
+  <div style="margin-top:20px;padding-top:16px;border-top:1px solid #eee">
+    <button class="btn btn-purple" onclick="improveNote()" id="improve-btn">✨ AI Improve this note</button>
+    <p id="improve-status" style="font-size:12px;color:#888;margin-top:6px;display:none">Improving...</p>
+  </div>
+</div>
+
+<a href="{% url 'dashboard' %}" style="color:#1D9E75;font-size:14px">← Back to notes</a>
+
+<script>
+async function improveNote() {
+  const btn = document.getElementById('improve-btn');
+  const status = document.getElementById('improve-status');
+  const content = document.getElementById('note-content').innerText;
+  btn.disabled = true; btn.textContent = 'Improving...';
+  status.style.display = 'block';
+  try {
+    const res = await fetch('/generate/', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json','X-CSRFToken':'{{ csrf_token }}'},
+      body: JSON.stringify({action:'improve', content})
+    });
+    const data = await res.json();
+    if (data.text) {
+      document.getElementById('note-content').innerText = data.text;
+      status.textContent = '✅ Note improved! Save to keep changes.';
+      status.style.color = '#1D9E75';
+    } else {
+      status.textContent = '❌ ' + (data.error || 'Error');
+      status.style.color = 'red';
+    }
+  } catch(e) {
+    status.textContent = '❌ Failed to connect';
+    status.style.color = 'red';
+  }
+  btn.disabled = false; btn.textContent = '✨ AI Improve this note';
+}
+</script>
+{% endblock %}

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sign up — AI Notes</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:Arial,sans-serif;background:#f0f2f5;min-height:100vh;display:flex;align-items:center;justify-content:center}
+    .card{background:white;padding:32px;border-radius:12px;border:1px solid #e0e0e0;width:100%;max-width:380px}
+    h2{color:#222;margin-bottom:6px}
+    p{color:#888;font-size:13px;margin-bottom:24px}
+    label{font-size:13px;font-weight:500;color:#555;display:block;margin-bottom:4px}
+    input{width:100%;padding:10px 14px;border:1px solid #ccc;border-radius:8px;font-size:14px;margin-bottom:14px}
+    input:focus{outline:none;border-color:#1D9E75}
+    button{width:100%;padding:10px;background:#1D9E75;color:white;border:none;border-radius:8px;font-size:15px;cursor:pointer;font-weight:500}
+    button:hover{background:#17825f}
+    .error{color:red;font-size:13px;margin-bottom:8px}
+    .footer{text-align:center;margin-top:16px;font-size:13px;color:#888}
+    .footer a{color:#1D9E75;text-decoration:none}
+  </style>
+</head>
+<body>
+<div class="card">
+  <h2>Create account</h2>
+  <p>Start taking AI-powered notes</p>
+
+  <form method="POST">
+    {% csrf_token %}
+    {% for field in form %}
+      <label>{{ field.label }}</label>
+      {{ field }}
+      {% for error in field.errors %}
+        <div class="error">{{ error }}</div>
+      {% endfor %}
+    {% endfor %}
+    <button type="submit">Sign up</button>
+  </form>
+
+  <div class="footer">
+    Already have an account? <a href="{% url 'login' %}">Log in</a>
+  </div>
+</div>
+</body>
+</html>

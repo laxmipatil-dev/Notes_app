@@ -1,0 +1,17 @@
+{% extends 'notes/base.html' %}
+{% block content %}
+<div class="card">
+  <h2 style="margin-bottom:20px;color:#222">Edit note</h2>
+  <form method="POST">
+    {% csrf_token %}
+    <label>Title</label>
+    <input type="text" name="title" value="{{ note.title }}" required>
+    <label>Content</label>
+    <textarea name="content">{{ note.content }}</textarea>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-green" type="submit">Save changes</button>
+      <a href="{% url 'view_note' note.pk %}" class="btn btn-gray">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

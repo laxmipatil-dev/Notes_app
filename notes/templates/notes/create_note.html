@@ -1,0 +1,61 @@
+{% extends 'notes/base.html' %}
+{% block content %}
+
+<div class="card">
+  <h2 style="margin-bottom:20px;color:#222">Create new note</h2>
+
+  <!-- AI Generate section -->
+  <div style="background:#f8f4ff;border:1px solid #d0c8ff;border-radius:8px;padding:16px;margin-bottom:20px">
+    <p style="font-size:13px;font-weight:500;color:#534AB7;margin-bottom:10px">✨ AI Generate — enter a topic and let AI write the note</p>
+    <div style="display:flex;gap:8px">
+      <input id="ai-topic" placeholder="e.g. Python decorators, Django models, Machine learning..." style="margin:0">
+      <button class="btn btn-purple" onclick="generateNote()" id="gen-btn" style="white-space:nowrap">Generate ✨</button>
+    </div>
+    <p id="ai-status" style="font-size:12px;color:#888;margin-top:6px;display:none">Generating...</p>
+  </div>
+
+  <form method="POST">
+    {% csrf_token %}
+    <label>Title</label>
+    <input type="text" name="title" id="note-title" placeholder="Note title" required>
+    <label>Content</label>
+    <textarea name="content" id="note-content" placeholder="Write your note here..."></textarea>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-green" type="submit">Save note</button>
+      <a href="{% url 'dashboard' %}" class="btn btn-gray">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<script>
+async function generateNote() {
+  const topic = document.getElementById('ai-topic').value.trim();
+  if (!topic) { alert('Enter a topic first!'); return; }
+  const btn = document.getElementById('gen-btn');
+  const status = document.getElementById('ai-status');
+  btn.disabled = true; btn.textContent = 'Generating...';
+  status.style.display = 'block';
+  try {
+    const res = await fetch('/generate/', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json','X-CSRFToken': '{{ csrf_token }}'},
+      body: JSON.stringify({topic, action: 'generate'})
+    });
+    const data = await res.json();
+    if (data.text) {
+      document.getElementById('note-title').value = topic;
+      document.getElementById('note-content').value = data.text;
+      status.textContent = '✅ Note generated!';
+      status.style.color = '#1D9E75';
+    } else {
+      status.textContent = '❌ Error: ' + (data.error || 'Something went wrong');
+      status.style.color = 'red';
+    }
+  } catch(e) {
+    status.textContent = '❌ Failed to connect';
+    status.style.color = 'red';
+  }
+  btn.disabled = false; btn.textContent = 'Generate ✨';
+}
+</script>
+{% endblock %}
